@@ -12,9 +12,10 @@ import "dotenv/config";
 import fs from "fs";
 import { generateLocalFallbackPlan } from "./src/utils/localGenerator.js";
 
-// Setup __dirname in ES Modules
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Setup __dirname and __filename safely for both ESM (tsx) and CJS (production bundle)
+const isCJS = typeof __filename !== "undefined" && typeof __dirname !== "undefined";
+const currentFilename = isCJS ? __filename : fileURLToPath(import.meta.url);
+const currentDirname = isCJS ? __dirname : path.dirname(currentFilename);
 
 const app = express();
 const PORT = 3000;
@@ -27,7 +28,7 @@ interface Feedback {
   date: string;
 }
 
-const FEEDBACK_FILE = path.join(__dirname, "feedbacks.json");
+const FEEDBACK_FILE = path.join(currentDirname, "feedbacks.json");
 
 // Load initial feedbacks
 let feedbacks: Feedback[] = [
